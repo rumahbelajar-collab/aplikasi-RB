@@ -1,0 +1,29 @@
+// TAHAP 1 -- publikasikan SEBELUM menjalankan migrasi.
+// Menambah izin koleksi baru; akses lama tetap terbuka agar app versi lama
+// yang masih terpasang di HP tidak langsung rusak.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /rumahBelajar/{docId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Satu baris = satu dokumen. Isi dokumen wajib membawa `id` yang sama
+    // dengan ID dokumen (mencegah dokumen salah alamat).
+    match /{table}/{docId} {
+      allow read: if request.auth != null && table in [
+        'sessions','attendanceReports','payments','slips',
+        'otherIncomes','expenses','schedules','raports'
+      ];
+      allow create, update: if request.auth != null && table in [
+        'sessions','attendanceReports','payments','slips',
+        'otherIncomes','expenses','schedules','raports'
+      ] && request.resource.data.id == docId;
+      allow delete: if request.auth != null && table in [
+        'sessions','attendanceReports','payments','slips',
+        'otherIncomes','expenses','schedules','raports'
+      ];
+    }
+  }
+}
